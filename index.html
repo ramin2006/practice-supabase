@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Covid-19 Survey</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Covid-19 Survey System</h1>
+
+<div class="signup-container">
+
+    <h2>Create Account</h2>
+
+    <div id="msg"></div>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+
+    <button onclick="signup()">Signup</button>
+
+    <p class="small">Already have an account?  
+        <a href="login.html">Login</a>
+    </p>
+
+</div>
+
+<!-- ---------- ADMIN LOGIN ---------- -->
+<div id="adminLogin">
+    <h2>Admin Login</h2>
+    <input type="text" id="adminUser" placeholder="Username">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="adminLogin()">Login</button>
+</div>
+
+<!-- ---------- ADMIN PANEL ---------- -->
+<div id="adminPanel" class="hidden">
+    <h2>Create Survey Questions</h2>
+
+    <div class="box">
+        <input type="text" id="questionText" placeholder="Enter question">
+
+        <select id="questionType">
+            <option value="multiple">Multiple Choice</option>
+            <option value="single">True/False</option>
+            <option value="data">Data (No correct answer)</option>
+        </select>
+
+        <input type="text" id="options" placeholder="Options (comma separated)">
+        
+        <input type="text" id="correctAnswer" placeholder="Correct answer">
+        
+        <label>Fail Response:</label>
+        <input type="text" id="failResponse" placeholder="Optional fail message">
+
+        <button onclick="addQuestion()">Add Question</button>
+    </div>
+
+    <h3>Questions List</h3>
+    <ul id="questionList"></ul>
+
+    <button onclick="startUserMode()">Go to User Survey</button>
+</div>
+
+<!-- ---------- USER START SCREEN ---------- -->
+<div id="userStart" class="hidden">
+    <h2>Start Survey</h2>
+    <input type="text" id="userName" placeholder="Your Name">
+    <input type="email" id="userEmail" placeholder="Your Email">
+    <button onclick="startSurvey()">Start</button>
+</div>
+
+<!-- ---------- SURVEY PAGE ---------- -->
+<div id="surveyPage" class="hidden">
+    <h2>Survey</h2>
+    <div id="timer">Time Left: 10:00</div>
+    <form id="surveyForm"></form>
+    <button onclick="submitSurvey()">Submit</button>
+</div>
+
+<!-- ---------- RESULT ---------- -->
+<div id="resultPage" class="hidden">
+    <h2>Survey Result</h2>
+    <p id="resultText"></p>
+</div>
+<br>
+<br>
+<br>
+<!-- second div -->
+<h2 class="title">Survey Creation Form</h2>
+
+<div class="container">
+
+    <!-- LEFT SIDE QUESTION FORM -->
+    <div class="question-form">
+        
+        <div class="question-box">
+
+            <label>Question:</label>
+            <input type="text" id="q_en" placeholder="EN: English version">
+            <input type="text" id="q_fr" placeholder="FR: French version">
+
+            <div class="row">
+                <span>Fail response</span>
+                <input type="text" id="fail_response" placeholder="Fail message">
+            </div>
+
+            <label>Type of response</label>
+            <select id="response_type">
+                <option value="single">Single (True/False)</option>
+                <option value="multiple">Multiple Choice</option>
+                <option value="data">Data Only</option>
+            </select>
+
+            <div class="settings-row">
+                <label>Fail/Pass</label>
+                <label class="switch"><input type="checkbox" id="failpass"><span class="slider"></span></label>
+
+                <label>Data</label>
+                <label class="switch"><input type="checkbox" id="isData"><span class="slider"></span></label>
+
+                <label>Required</label>
+                <label class="switch"><input type="checkbox" id="required" checked><span class="slider"></span></label>
+            </div>
+
+            <button onclick="saveQuestion()" class="save-btn">Save</button>
+        </div>
+
+        <hr>
+
+        <!-- MULTIPLE CHOICE FORM -->
+        <div class="question-box">
+            <label>Question:</label>
+            <input type="text" id="q2_en" placeholder="EN: English version">
+            <input type="text" id="q2_fr" placeholder="FR: French version">
+
+            <label>Options:</label>
+            <input type="text" id="options" placeholder="Comma separated options">
+
+            <div class="row">
+                <span>Fail response</span>
+                <input type="text" id="fail2_response" placeholder="Fail message">
+            </div>
+
+            <label>Type of response</label>
+            <select>
+                <option>Multiple</option>
+            </select>
+
+            <div class="settings-row">
+                <label>Fail/Pass</label>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+
+                <label>Data</label>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+
+                <label>Required</label>
+                <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+
+            <button class="save-btn">Save</button>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar">
+        <button class="add-btn">+ Add Question</button>
+
+        <label>Select Language:</label>
+        <select>
+            <option>Both</option>
+            <option>EN</option>
+            <option>FR</option>
+        </select>
+
+        <label>General Questions:</label>
+        <div>
+            <label><input type="radio" name="general" checked> Yes</label>
+            <label><input type="radio" name="general"> No</label>
+        </div>
+    </div>
+</div>
+
+<!-- REPORT TABLE -->
+<h2 class="title">Survey Report Screen</h2>
+
+<table class="report-table">
+    <thead>
+        <tr>
+            <th>Worker</th>
+            <th>Company</th>
+            <th>Survey Result</th>
+            <th>Submitted</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody id="reportTableBody">
+        <tr>
+            <td>James</td>
+            <td>Dev Testing</td>
+            <td><span class="status fail">Fail</span></td>
+            <td>12/11/21, 07:41 AM</td>
+            <td><button class="view-btn">📄</button></td>
+        </tr>
+
+        <tr>
+            <td>Alex</td>
+            <td>Dev Testing</td>
+            <td><span class="status fail">Fail</span></td>
+            <td>12/11/21, 07:00 AM</td>
+            <td><button class="view-btn">📄</button></td>
+        </tr>
+
+        <tr>
+            <td>Mikel</td>
+            <td>Dev Testing</td>
+            <td><span class="status pass">Pass</span></td>
+            <td>12/11/21, 06:59 AM</td>
+            <td><button class="view-btn">📄</button></td>
+        </tr>
+    </tbody>
+</table>
+<br>
+<br>
+<br>
+<!-- third div -->
+<div class="detail-container">
+
+    <h2 class="worker-name">
+        Submission Tester <span class="fail">Fail</span>
+    </h2>
+    <p class="date">Dec 11, 2021</p>
+
+    <!-- SURVEY QUESTION BLOCKS -->
+
+    <div id="surveyDetail"></div>
+
+</div>
+<select id="role">
+    <option value="worker">Worker/User</option>
+    <option value="admin">Admin</option>
+</select>
+<h2>Admin Dashboard</h2>
+<p>Welcome, <span id="name"></span></p>
+<button onclick="logout()">Logout</button>
+<h2>Worker Dashboard</h2>
+<p>Welcome, <span id="name"></span></p>
+<button onclick="logout()">Logout</button>
+
+
+ 
+
+
+<script>
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    document.getElementById("name").innerText = user.username;
+
+    if (user.role !== "admin") {
+        alert("Admins only");
+        window.location.href = "worker-dashboard.html";
+    }
+    const u = JSON.parse(localStorage.getItem("loggedUser"));
+    document.getElementById("name").innerText = u.username;
+</script>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
+
